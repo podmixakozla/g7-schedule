@@ -309,16 +309,11 @@ function renderRatingHero(trackCfg, subjects, rankedData) {
       ? `<span class="rating-hero-pill">+${formatScore2(bonusNum)} дод. бал</span>`
       : '';
 
-    const modeHint = ratingWithoutBonus
-      ? 'Без додаткових балів (0.94 × Rусп)'
-      : 'Формула НТУ «ДП» (0.94 × Rусп + b)';
-
     heroEl.innerHTML = `
       <div class="rating-hero-top">
         <div>
           <div class="rating-hero-kicker">Мій рейтинг · ${escapeHtml(GROUP_LABELS[myInTrack.group_code] || myInTrack.group_code)}</div>
           <div class="rating-hero-title">${escapeHtml(myInTrack.display_name)}</div>
-          <div class="rating-hero-sub">${escapeHtml(modeHint)}</div>
         </div>
         <div class="rating-hero-score-wrap">
           <div class="rating-hero-score">${displayedScore}</div>
@@ -334,7 +329,6 @@ function renderRatingHero(trackCfg, subjects, rankedData) {
         <button type="button" class="rating-hero-btn" onclick="openRatingModal()">
           ${icon('pencil', 15)}<span>Редагувати оцінки</span>
         </button>
-        <span class="rating-hero-quota">Квота: ${quota} із ${budgetTotal} бюджетників</span>
       </div>
     `;
     return;
@@ -345,26 +339,20 @@ function renderRatingHero(trackCfg, subjects, rankedData) {
     ? (myRatingEntry && myRatingEntry.track !== ratingCurrentTrack ? 'Редагувати мої оцінки' : 'Внести мої оцінки')
     : 'Прикинути свій бал';
 
-  const subtitle = hasSubjects
-    ? ''
-    : 'Предмети та кредити для цієї гілки ще не додано.';
-
   heroEl.innerHTML = `
     <div class="rating-hero-top">
       <div>
         <div class="rating-hero-kicker">${escapeHtml(trackCfg.label)} · ${escapeHtml(trackCfg.semester_label)}</div>
         <div class="rating-hero-title">Попередній рейтинг на стипендію</div>
-        ${subtitle ? `<div class="rating-hero-sub">${escapeHtml(subtitle)}</div>` : ''}
       </div>
     </div>
-    <div class="rating-hero-actions">
-      ${hasSubjects ? `
+    ${hasSubjects ? `
+      <div class="rating-hero-actions">
         <button type="button" class="rating-hero-btn" onclick="openRatingModal()">
           ${icon('plus', 16)}<span>${escapeHtml(ctaLabel)}</span>
         </button>
-      ` : ''}
-      <span class="rating-hero-quota">Ліміт стипендії: ${quota} місць (із ${budgetTotal} бюджетників)</span>
-    </div>
+      </div>
+    ` : ''}
   `;
 }
 
@@ -417,8 +405,8 @@ function renderRatingView() {
       summaryEl.hidden = false;
       const filledSlots = Math.min(quota, rankedData.eligibleBudgetCount);
       summaryEl.innerHTML = `
-        <span>У рейтингу: <strong>${rankedData.totalCount}</strong> (бюджет: <strong>${rankedData.allBudgetCount}</strong> з ${budgetTotal})</span>
-        <span>Зайнято стипендійних місць: <strong>${filledSlots} / ${quota}</strong></span>
+        <span>У рейтингу: <strong>${rankedData.totalCount}</strong></span>
+        <span>Стипендія: <strong>${filledSlots} / ${quota}</strong></span>
       `;
     }
   }
@@ -427,11 +415,7 @@ function renderRatingView() {
   if (!listEl) return;
 
   if (subjects.length === 0) {
-    listEl.innerHTML = emptyState(
-      'trophy',
-      `Предмети для ${trackCfg.label} ще не додано`,
-      'Щойно додамо перелік дисциплін та кредитів ЄКТС для скороченого терміну навчання, тут зʼявиться окремий рейтинг.'
-    );
+    listEl.innerHTML = emptyState('trophy', `Предмети для ${trackCfg.label} ще не додано`, '');
     return;
   }
 
@@ -439,10 +423,7 @@ function renderRatingView() {
     const emptyTitle = rankedData.totalCount === 0
       ? 'Рейтинг поки порожній'
       : 'За цим фільтром записів немає';
-    const emptyDesc = rankedData.totalCount === 0
-      ? 'Станьте першим — натисніть «Внести мої оцінки» зверху та порахуйте свій бал.'
-      : 'Спробуйте перемкнути фільтр на «Усі».';
-    listEl.innerHTML = emptyState('trophy', emptyTitle, emptyDesc);
+    listEl.innerHTML = emptyState('trophy', emptyTitle, '');
     return;
   }
 
@@ -668,7 +649,7 @@ function renderRatingModalBody() {
         </div>
 
         <div class="field">
-          <span class="field-label">Оцінки за 100-бальною шкалою <span class="field-hint">можна заповнювати поступово</span></span>
+          <span class="field-label">Оцінки (0–100)</span>
           <div class="rating-subjects-list">
             ${subjectsHtml}
           </div>
@@ -760,17 +741,17 @@ function updateRatingLivePreview() {
   );
 
   const breakdown = calc.filledCount > 0
-    ? `Rусп ${formatScore2(calc.weightedAvg)} · 0.94×Rусп ${formatScore2(calc.academicScore)} + ${formatScore2(calc.bonusPoints)} дод. (${calc.filledCount}/${calc.totalSubjects})`
-    : 'Введіть оцінки нижче, щоб побачити розрахунок';
+    ? `Rусп ${formatScore2(calc.weightedAvg)} · +${formatScore2(calc.bonusPoints)} дод. (${calc.filledCount}/${calc.totalSubjects})`
+    : '';
 
   const debtBadge = calc.hasDebt
-    ? '<span class="rating-live-debt">Є оцінка &lt; 60 — без права на стипендію</span>'
+    ? '<span class="rating-live-debt">Є оцінка &lt; 60</span>'
     : '';
 
   box.innerHTML = `
     <div>
-      <div class="rating-live-label">Попередній рейтинговий бал</div>
-      <div class="rating-live-breakdown">${escapeHtml(breakdown)}</div>
+      <div class="rating-live-label">Рейтинговий бал</div>
+      ${breakdown ? `<div class="rating-live-breakdown">${escapeHtml(breakdown)}</div>` : ''}
       ${debtBadge}
     </div>
     <div class="rating-live-score">${formatScore2(calc.totalScore)}</div>
