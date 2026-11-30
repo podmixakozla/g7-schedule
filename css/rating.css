@@ -487,21 +487,21 @@ html[data-theme="light"] .rating-cutoff-divider {
   opacity: 0.55;
 }
 
-/* ── Модальне вікно редагування оцінок (калькулятор на льоту) ── */
+/* ── Модальне вікно редагування оцінок (мінімалістичний калькулятор) ── */
 .rating-live-preview {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8rem;
-  padding: 0.9rem 1rem;
+  gap: 0.75rem;
+  padding: 0.7rem 0.95rem;
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, #4B5FEF 0%, var(--blue) 100%);
   color: #FFFFFF;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.75rem;
 }
 
 .rating-live-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -510,17 +510,17 @@ html[data-theme="light"] .rating-cutoff-divider {
 
 .rating-live-breakdown {
   font-size: 0.76rem;
-  color: rgba(255, 255, 255, 0.88);
-  margin-top: 0.2rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 0.14rem;
   font-variant-numeric: tabular-nums;
 }
 
 .rating-live-debt {
   display: inline-block;
-  margin-top: 0.25rem;
-  padding: 0.14rem 0.5rem;
+  margin-top: 0.2rem;
+  padding: 0.12rem 0.48rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   background: rgba(255, 82, 82, 0.35);
   border: 1px solid rgba(255, 160, 160, 0.6);
@@ -528,7 +528,7 @@ html[data-theme="light"] .rating-cutoff-divider {
 }
 
 .rating-live-score {
-  font-size: 1.9rem;
+  font-size: 1.75rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -536,67 +536,226 @@ html[data-theme="light"] .rating-cutoff-divider {
   flex-shrink: 0;
 }
 
-.rating-subjects-list {
+.rating-form-compact {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.65rem;
+}
+
+.rating-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.15rem;
+}
+
+.rating-quick-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.rating-quick-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.rating-quick-btn {
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.rating-quick-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.rating-quick-btn:active {
+  transform: scale(0.95);
+}
+
+/* Єдина компактна картка на всі предмети */
+.rating-subjects-card {
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
 }
 
 .rating-subject-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.62rem 0.8rem;
-  border-radius: var(--radius-sm);
+  gap: 0.65rem;
+  padding: 0.44rem 0.75rem;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.16s var(--ease);
+}
+
+.rating-subject-row:last-child {
+  border-bottom: none;
+}
+
+.rating-subject-row.is-debt-row {
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.rating-subject-row.is-bonus-row {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="light"] .rating-subject-row.is-bonus-row {
+  background: rgba(18, 18, 18, 0.025);
+}
+
+.rating-subject-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.rating-subject-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rating-subject-cr {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.rating-grade-pill {
+  width: 68px;
+  min-width: 68px;
+  max-width: 68px;
+  flex: 0 0 68px;
+  height: 32px;
+  padding: 0 0.4rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.16s var(--ease), background 0.16s var(--ease);
+  -moz-appearance: textfield;
+}
+
+.rating-grade-pill::-webkit-outer-spin-button,
+.rating-grade-pill::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.rating-grade-pill::placeholder {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.rating-grade-pill:focus {
+  border-color: var(--lime);
+  background: rgba(212, 245, 74, 0.08);
+}
+
+.rating-grade-pill.is-filled {
+  border-color: rgba(212, 245, 74, 0.35);
+}
+
+.rating-subject-row.is-debt-row .rating-grade-pill {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Компактний блок профілю (ім'я + група + бюджет/контракт) */
+.rating-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
   background: var(--surface);
   border: 1px solid var(--border);
 }
 
-.rating-subject-row.is-debt-row {
-  border-color: rgba(255, 107, 107, 0.55);
-  background: rgba(255, 107, 107, 0.07);
-}
-
-.rating-subject-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.rating-subject-name {
-  font-size: 0.84rem;
-  font-weight: 600;
+.rating-name-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
   color: var(--text);
-  line-height: 1.28;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.16s var(--ease);
 }
 
-.rating-subject-credits {
-  font-size: 0.72rem;
+.rating-name-input:focus {
+  border-color: var(--lime);
+}
+
+.rating-profile-pills {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.rating-mini-group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  gap: 2px;
+}
+
+.rating-mini-pill {
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
   color: var(--text-2);
-  margin-top: 0.1rem;
-  font-variant-numeric: tabular-nums;
+  background: transparent;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+  white-space: nowrap;
 }
 
-.rating-grade-input {
-  width: 76px;
-  flex-shrink: 0;
-  text-align: center;
+.rating-mini-pill.active {
+  background: var(--lime);
+  color: var(--lime-ink);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 0.5rem 0.45rem;
-}
-
-.rating-modal-row2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
 }
 
 .rating-modal-footer {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.35rem;
+  gap: 0.45rem;
+  margin-top: 0.1rem;
 }
 
 /* ── Інспекція оцінок (для адміна та старости) ── */

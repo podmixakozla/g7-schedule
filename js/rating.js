@@ -556,6 +556,51 @@ function closeRatingModal() {
   ratingModalDraft = null;
 }
 
+const SHORT_RATING_SUBJECT_NAMES = {
+  full_s1_math: 'Вища математика',
+  full_s1_intro: 'Вступ до фаху',
+  full_s1_graphics: 'Інженерна графіка',
+  full_s1_lang: 'Іноземна мова',
+  full_s1_prog: 'Програмування',
+  full_s1_physics: 'Фізика',
+  full_s1_pe: 'Фізкультура',
+  full_s1_history: 'ЦПУС'
+};
+
+function getShortRatingSubjectName(subj) {
+  return SHORT_RATING_SUBJECT_NAMES[subj.id] || subj.name;
+}
+
+function quickFillRatingGrades(presetVal) {
+  if (!ratingModalDraft) return;
+  const track = getTrackForGroup(ratingModalDraft.groupCode);
+  const subjects = getRatingSubjectsForTrack(track);
+  haptic('light');
+
+  if (presetVal === null) {
+    ratingModalDraft.grades = {};
+    ratingModalDraft.bonusPoints = '0';
+  } else {
+    for (const s of subjects) {
+      ratingModalDraft.grades[s.id] = String(presetVal);
+    }
+  }
+  renderRatingModalBody();
+}
+
+function handleRatingGradeKeydown(event, idx) {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  const inputs = Array.from(document.querySelectorAll('#ratingModal .rating-grade-pill'));
+  const next = inputs[idx + 1];
+  if (next) {
+    next.focus();
+    next.select();
+  } else {
+    event.target.blur();
+  }
+}
+
 function renderRatingModalBody() {
   const overlay = document.getElementById('ratingModal');
   if (!overlay || !ratingModalDraft) return;
@@ -564,46 +609,85 @@ function renderRatingModalBody() {
   const trackCfg = getRatingTrackConfig(track);
   const subjects = getRatingSubjectsForTrack(track);
 
-  const groupOptions = Object.entries(GROUP_LABELS).map(([code, label]) => `
-    <option value="${code}" ${ratingModalDraft.groupCode === code ? 'selected' : ''}>${escapeHtml(label)}</option>
+  const groupPillsHtml = Object.entries(GROUP_LABELS).map(([code, label]) => `
+    <button type="button" class="rating-mini-pill ${ratingModalDraft.groupCode === code ? 'active' : ''}" data-group-pill="${code}" onclick="handleRatingGroupChange('${code}')">${escapeHtml(label)}</button>
   `).join('');
 
   const subjectsHtml = subjects.length > 0
-    ? subjects.map(subj => {
-      const val = ratingModalDraft.grades[subj.id] !== undefined && ratingModalDraft.grades[subj.id] !== null
-        ? String(ratingModalDraft.grades[subj.id])
-        : '';
-      const numVal = val !== '' ? Number(val) : null;
-      const isDebt = numVal !== null && Number.isFinite(numVal) && numVal < 60;
-      return `
-        <div class="rating-subject-row ${isDebt ? 'is-debt-row' : ''}" data-subj-row="${escapeHtml(subj.id)}">
-          <div class="rating-subject-info">
-            <div class="rating-subject-name">${escapeHtml(subj.name)}</div>
-            <div class="rating-subject-credits">${Number(subj.credits).toFixed(1)} кред.</div>
+    ? `
+      <div class="rating-quick-bar">
+        <span class="rating-quick-label">Оцінки</span>
+        <div class="rating-quick-pills">
+          <button type="button" class="rating-quick-btn" onclick="quickFillRatingGrades(90)">Усі 90</button>
+          <button type="button" class="rating-quick-btn" onclick="quickFillRatingGrades(80)">Усі 80</button>
+          <button type="button" class="rating-quick-btn" onclick="quickFillRatingGrades(null)">Скинути</button>
+        </div>
+      </div>
+      <div class="rating-subjects-card">
+        ${subjects.map((subj, idx) => {
+          const val = ratingModalDraft.grades[subj.id] !== undefined && ratingModalDraft.grades[subj.id] !== null
+            ? String(ratingModalDraft.grades[subj.id])
+            : '';
+          const numVal = val !== '' ? Number(val) : null;
+          const isDebt = numVal !== null && Number.isFinite(numVal) && numVal < 60;
+          const isFilled = val !== '' && !isDebt;
+          const shortName = getShortRatingSubjectName(subj);
+          const creditsStr = Number(subj.credits) % 1 === 0 ? String(Number(subj.credits)) : Number(subj.credits).toFixed(1);
+          return `
+            <div class="rating-subject-row ${isDebt ? 'is-debt-row' : ''}" data-subj-row="${escapeHtml(subj.id)}">
+              <div class="rating-subject-main" title="${escapeHtml(subj.name)}">
+                <span class="rating-subject-name">${escapeHtml(shortName)}</span>
+                <span class="rating-subject-cr">${creditsStr} кр.</span>
+              </div>
+              <input
+                type="number"
+                inputmode="decimal"
+                enterkeyhint="next"
+                min="0"
+                max="100"
+                step="1"
+                class="rating-grade-pill ${isFilled ? 'is-filled' : ''}"
+                data-grade-id="${escapeHtml(subj.id)}"
+                placeholder="—"
+                value="${escapeHtml(val)}"
+                onfocus="this.select()"
+                onkeydown="handleRatingGradeKeydown(event, ${idx})"
+                oninput="handleRatingGradeInput('${escapeHtml(subj.id)}', this.value)"
+              />
+            </div>
+          `;
+        }).join('')}
+        <div class="rating-subject-row is-bonus-row">
+          <div class="rating-subject-main">
+            <span class="rating-subject-name">Додатковий бал</span>
+            <span class="rating-subject-cr">0–${Number(trackCfg.max_bonus || 6)}</span>
           </div>
           <input
             type="number"
             inputmode="decimal"
+            enterkeyhint="done"
+            id="ratingBonusInput"
             min="0"
-            max="100"
-            step="1"
-            class="input rating-grade-input"
-            data-grade-id="${escapeHtml(subj.id)}"
-            placeholder="0–100"
-            value="${escapeHtml(val)}"
-            oninput="handleRatingGradeInput('${escapeHtml(subj.id)}', this.value)"
+            max="${Number(trackCfg.max_bonus || 6)}"
+            step="0.1"
+            class="rating-grade-pill ${Number(ratingModalDraft.bonusPoints) > 0 ? 'is-filled' : ''}"
+            placeholder="0"
+            value="${escapeHtml(ratingModalDraft.bonusPoints === '0' ? '' : ratingModalDraft.bonusPoints)}"
+            onfocus="this.select()"
+            onkeydown="handleRatingGradeKeydown(event, ${subjects.length})"
+            oninput="handleRatingBonusInput(this.value)"
           />
         </div>
-      `;
-    }).join('')
+      </div>
+    `
     : `<div class="form-note">${icon('info', 16)}<span>Для групи ${escapeHtml(GROUP_LABELS[ratingModalDraft.groupCode] || ratingModalDraft.groupCode)} предмети ще не додано.</span></div>`;
 
   const saveBtnHtml = currentUser
-    ? `<button type="submit" class="btn btn-primary btn-block btn-lg" id="btnSaveRating" ${subjects.length === 0 ? 'disabled' : ''}>Зберегти в рейтинг</button>`
-    : `<button type="button" class="btn btn-telegram btn-block btn-lg" onclick="authenticateWithTelegram()">${TELEGRAM_SVG}<span>Увійти через Telegram, щоб зберегти</span></button>`;
+    ? `<button type="submit" class="btn btn-primary btn-block btn-lg" id="btnSaveRating" ${subjects.length === 0 ? 'disabled' : ''}>Зберегти</button>`
+    : `<button type="button" class="btn btn-telegram btn-block btn-lg" onclick="authenticateWithTelegram()">${TELEGRAM_SVG}<span>Увійти через Telegram</span></button>`;
 
   const deleteBtnHtml = (currentUser && myRatingEntry)
-    ? `<button type="button" class="btn btn-danger-ghost btn-block btn-sm" onclick="handleDeleteMyRating()">Видалити мій запис із рейтингу</button>`
+    ? `<button type="button" class="btn btn-danger-ghost btn-block btn-sm" onclick="handleDeleteMyRating()">Видалити мій запис</button>`
     : '';
 
   overlay.innerHTML = `
@@ -616,59 +700,30 @@ function renderRatingModalBody() {
 
       <div class="rating-live-preview" id="ratingLivePreview"></div>
 
-      <form class="form" onsubmit="handleRatingSubmit(event)">
-        <label class="field">
-          <span class="field-label">Прізвище та ім'я</span>
+      <form class="rating-form-compact" onsubmit="handleRatingSubmit(event)">
+        ${subjectsHtml}
+
+        <div class="rating-profile-card">
           <input
             type="text"
             id="ratingDisplayName"
-            class="input"
-            placeholder="Наприклад: Іваненко Максим"
+            class="rating-name-input"
+            placeholder="Прізвище та ім'я"
             maxlength="80"
             value="${escapeHtml(ratingModalDraft.displayName)}"
             oninput="if(ratingModalDraft) ratingModalDraft.displayName = this.value"
             ${currentUser ? 'required' : ''}
           />
-        </label>
-
-        <div class="rating-modal-row2">
-          <label class="field">
-            <span class="field-label">Група</span>
-            <select id="ratingGroupSelect" class="input" onchange="handleRatingGroupChange(this.value)">
-              ${groupOptions}
-            </select>
-          </label>
-
-          <div class="field">
-            <span class="field-label">Форма навчання</span>
-            <div class="segmented segmented-sm" role="tablist">
-              <button type="button" class="segmented-item ${ratingModalDraft.fundingType === 'budget' ? 'active' : ''}" data-funding-btn="budget" onclick="handleRatingFundingChange('budget')">Бюджет</button>
-              <button type="button" class="segmented-item ${ratingModalDraft.fundingType === 'contract' ? 'active' : ''}" data-funding-btn="contract" onclick="handleRatingFundingChange('contract')">Контракт</button>
+          <div class="rating-profile-pills">
+            <div class="rating-mini-group" role="tablist" aria-label="Група">
+              ${groupPillsHtml}
+            </div>
+            <div class="rating-mini-group" role="tablist" aria-label="Форма навчання">
+              <button type="button" class="rating-mini-pill ${ratingModalDraft.fundingType === 'budget' ? 'active' : ''}" data-funding-btn="budget" onclick="handleRatingFundingChange('budget')">Бюджет</button>
+              <button type="button" class="rating-mini-pill ${ratingModalDraft.fundingType === 'contract' ? 'active' : ''}" data-funding-btn="contract" onclick="handleRatingFundingChange('contract')">Контракт</button>
             </div>
           </div>
         </div>
-
-        <div class="field">
-          <span class="field-label">Оцінки (0–100)</span>
-          <div class="rating-subjects-list">
-            ${subjectsHtml}
-          </div>
-        </div>
-
-        <label class="field">
-          <span class="field-label">Додаткові бали (0 – ${Number(trackCfg.max_bonus || 6)})</span>
-          <input
-            type="number"
-            inputmode="decimal"
-            id="ratingBonusInput"
-            class="input"
-            min="0"
-            max="${Number(trackCfg.max_bonus || 6)}"
-            step="0.1"
-            value="${escapeHtml(ratingModalDraft.bonusPoints)}"
-            oninput="handleRatingBonusInput(this.value)"
-          />
-        </label>
 
         <div class="rating-modal-footer">
           ${saveBtnHtml}
@@ -686,9 +741,13 @@ function handleRatingGroupChange(groupCode) {
   const prevTrack = getTrackForGroup(ratingModalDraft.groupCode);
   const nextTrack = getTrackForGroup(groupCode);
   ratingModalDraft.groupCode = groupCode;
+  haptic('light');
   if (prevTrack !== nextTrack) {
     renderRatingModalBody();
   } else {
+    document.querySelectorAll('[data-group-pill]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.groupPill === groupCode);
+    });
     updateRatingLivePreview();
   }
 }
@@ -696,6 +755,7 @@ function handleRatingGroupChange(groupCode) {
 function handleRatingFundingChange(funding) {
   if (!ratingModalDraft || (funding !== 'budget' && funding !== 'contract')) return;
   ratingModalDraft.fundingType = funding;
+  haptic('light');
   document.querySelectorAll('[data-funding-btn]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.fundingBtn === funding);
   });
@@ -713,7 +773,10 @@ function handleRatingGradeInput(subjectId, rawValue) {
   const row = document.querySelector(`[data-subj-row="${subjectId}"]`);
   if (row) {
     const num = Number(trimmed.replace(',', '.'));
-    row.classList.toggle('is-debt-row', trimmed !== '' && Number.isFinite(num) && num < 60);
+    const isDebt = trimmed !== '' && Number.isFinite(num) && num < 60;
+    row.classList.toggle('is-debt-row', isDebt);
+    const inp = row.querySelector('.rating-grade-pill');
+    if (inp) inp.classList.toggle('is-filled', trimmed !== '' && !isDebt);
   }
   updateRatingLivePreview();
 }
@@ -721,6 +784,8 @@ function handleRatingGradeInput(subjectId, rawValue) {
 function handleRatingBonusInput(rawValue) {
   if (!ratingModalDraft) return;
   ratingModalDraft.bonusPoints = rawValue;
+  const inp = document.getElementById('ratingBonusInput');
+  if (inp) inp.classList.toggle('is-filled', Number(String(rawValue || '').replace(',', '.')) > 0);
   updateRatingLivePreview();
 }
 
