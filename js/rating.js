@@ -618,8 +618,6 @@ function renderRatingModalBody() {
       <div class="rating-quick-bar">
         <span class="rating-quick-label">Оцінки</span>
         <div class="rating-quick-pills">
-          <button type="button" class="rating-quick-btn" onclick="quickFillRatingGrades(90)">Усі 90</button>
-          <button type="button" class="rating-quick-btn" onclick="quickFillRatingGrades(80)">Усі 80</button>
           <button type="button" class="rating-quick-btn" onclick="quickFillRatingGrades(null)">Скинути</button>
         </div>
       </div>
