@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="css/controls.css?v=20261130-01">
   <link rel="stylesheet" href="css/schedule.css?v=20261130-01">
   <link rel="stylesheet" href="css/calendar.css?v=20261130-01">
-  <link rel="stylesheet" href="css/rating.css?v=20261130-04">
+  <link rel="stylesheet" href="css/rating.css?v=20261130-06">
   <link rel="stylesheet" href="css/visits.css?v=20261130-01">
   <link rel="stylesheet" href="css/modal.css?v=20261130-01">
   <link rel="stylesheet" href="css/confetti.css?v=20261130-01">
@@ -142,7 +142,7 @@
           </div>
         </div>
 
-        <div class="rating-hero" id="ratingHeroCard"></div>
+        <div class="rating-hero" id="ratingHeroCard" hidden></div>
 
         <div class="rating-controls">
           <div class="rating-controls-row">
@@ -151,13 +151,13 @@
               <button type="button" class="rating-track-btn" data-rating-track="sk" onclick="setRatingTrack('sk')">АР-26ск-1</button>
             </div>
 
-            <button type="button" class="rating-bonus-toggle" id="btnRatingNoBonus" onclick="toggleRatingWithoutBonus()" aria-pressed="false">
+            <button type="button" class="rating-bonus-toggle" id="btnRatingNoBonus" onclick="toggleRatingWithoutBonus()" aria-pressed="false" hidden>
               <span class="rating-bonus-check"></span>
               <span>Без додаткових балів</span>
             </button>
           </div>
 
-          <div class="segmented" role="tablist" aria-label="Фільтр рейтингу">
+          <div class="segmented" id="ratingFilterBar" role="tablist" aria-label="Фільтр рейтингу" hidden>
             <button type="button" class="segmented-item active" data-rating-filter="all" onclick="setRatingFilterMode('all')">Усі</button>
             <button type="button" class="segmented-item" data-rating-filter="budget" onclick="setRatingFilterMode('budget')">Бюджет</button>
             <button type="button" class="segmented-item" id="btnRatingFilterComplete" data-rating-filter="complete" onclick="setRatingFilterMode('complete')">8 з 8</button>
@@ -298,7 +298,7 @@
   <script src="js/config.js?v=20261130-01"></script>
   <script src="js/data.js?v=20261130-01"></script>
   <script src="js/state.js?v=20261130-01"></script>
-  <script src="js/utils.js?v=20261130-01"></script>
+  <script src="js/utils.js?v=20261130-06"></script></script>
   <script src="js/academic.js?v=20261130-01"></script>
   <script src="js/confetti.js?v=20261130-01"></script>
   <script src="js/schedule.js?v=20261130-01"></script>
@@ -306,7 +306,7 @@
   <script src="js/calendar.js?v=20261130-01"></script>
   <script src="js/clock.js?v=20261130-01"></script>
   <script src="js/auth.js?v=20261130-01"></script>
-  <script src="js/rating.js?v=20261130-05"></script>
+  <script src="js/rating.js?v=20261130-06"></script>
   <script src="js/visits.js?v=20261130-01"></script>
   <script src="js/app.js?v=20261130-01"></script>
 </body>

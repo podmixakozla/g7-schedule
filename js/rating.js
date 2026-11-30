@@ -39,6 +39,12 @@ const FALLBACK_RATING_SUBJECTS = {
 };
 
 let ratingModalDraft = null;
+let ratingUnlockedByTrack = {};
+let ratingJustUnlocked = false;
+
+function isRatingUnlocked(track = ratingCurrentTrack) {
+  return Boolean(ratingUnlockedByTrack[track]);
+}
 
 function isRatingModerator() {
   return Boolean(currentUser && (currentUser.is_admin || currentUser.is_starosta));
@@ -203,10 +209,10 @@ async function loadRatingData(force = false) {
   }
 
   try {
-    const [tracksRes, subjectsRes, boardRes] = await Promise.all([
+    const [tracksRes, subjectsRes, stateRes] = await Promise.all([
       supabaseClient.from('rating_tracks').select('*'),
       supabaseClient.from('rating_subjects').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
-      supabaseClient.rpc('get_rating_leaderboard', { p_track: ratingCurrentTrack })
+      supabaseClient.rpc('get_rating_state', { p_track: ratingCurrentTrack })
     ]);
 
     if (!tracksRes.error && Array.isArray(tracksRes.data)) {
@@ -224,8 +230,14 @@ async function loadRatingData(force = false) {
       ratingSubjectsByTrack = sMap;
     }
 
-    if (!boardRes.error && Array.isArray(boardRes.data)) {
-      ratingLeaderboardByTrack[ratingCurrentTrack] = boardRes.data;
+    if (!stateRes.error && stateRes.data && typeof stateRes.data === 'object') {
+      ratingUnlockedByTrack[ratingCurrentTrack] = Boolean(stateRes.data.is_unlocked);
+      ratingLeaderboardByTrack[ratingCurrentTrack] = Array.isArray(stateRes.data.entries)
+        ? stateRes.data.entries
+        : [];
+    } else {
+      ratingUnlockedByTrack[ratingCurrentTrack] = false;
+      ratingLeaderboardByTrack[ratingCurrentTrack] = [];
     }
 
     // Load current user's own entry (including private per-subject grades)
@@ -240,6 +252,8 @@ async function loadRatingData(force = false) {
       }
     } else {
       myRatingEntry = null;
+      ratingUnlockedByTrack[ratingCurrentTrack] = false;
+      ratingLeaderboardByTrack[ratingCurrentTrack] = [];
     }
 
     ratingLoaded = true;
@@ -356,17 +370,82 @@ function renderRatingHero(trackCfg, subjects, rankedData) {
   `;
 }
 
+function renderRatingLockedGate() {
+  const fakeRows = [
+    { pos: 1, w1: '62%', w2: '34%', top: true },
+    { pos: 2, w1: '54%', w2: '30%', top: true },
+    { pos: 3, w1: '68%', w2: '38%', top: true },
+    { pos: 4, w1: '50%', w2: '32%', top: false },
+    { pos: 5, w1: '60%', w2: '28%', top: false },
+    { pos: 6, w1: '48%', w2: '35%', top: false }
+  ].map(r => `
+    <div class="rating-teaser-row">
+      <div class="rating-teaser-rank ${r.top ? 'is-top' : ''}">${r.pos}</div>
+      <div class="rating-teaser-lines">
+        <div class="rating-teaser-bar" style="width:${r.w1}"></div>
+        <div class="rating-teaser-bar is-sub" style="width:${r.w2}"></div>
+      </div>
+      <div class="rating-teaser-score"></div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="rating-gate-wrap">
+      <div class="rating-teaser-bg" aria-hidden="true">${fakeRows}</div>
+      <div class="rating-lock-card">
+        <div class="rating-aurora-orb is-blue" aria-hidden="true"></div>
+        <div class="rating-aurora-orb is-lime" aria-hidden="true"></div>
+
+        <div class="rating-lock-emblem">${icon('lock', 24)}</div>
+
+        <div class="rating-lock-copy">
+          <h2 class="rating-lock-title">Дізнайся своє місце</h2>
+          <p class="rating-lock-desc">Внесіть оцінки, що вже відомі — доповнити можна в будь-який момент</p>
+        </div>
+
+        <button type="button" class="rating-lock-cta" onclick="openRatingModal()">
+          <span>Відкрити рейтинг</span>
+          ${icon('arrowUpRight', 17)}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
 function renderRatingView() {
   const trackCfg = getRatingTrackConfig(ratingCurrentTrack);
   const subjects = getRatingSubjectsForTrack(ratingCurrentTrack);
   const rawEntries = ratingLeaderboardByTrack[ratingCurrentTrack] || [];
   const quota = Number(trackCfg.stipend_quota) || 15;
-  const budgetTotal = Number(trackCfg.budget_total) || 35;
+  const unlocked = isRatingUnlocked(ratingCurrentTrack);
 
   // Update track buttons
   document.querySelectorAll('[data-rating-track]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.ratingTrack === ratingCurrentTrack);
   });
+
+  const heroEl = document.getElementById('ratingHeroCard');
+  const bonusBtn = document.getElementById('btnRatingNoBonus');
+  const filterBar = document.getElementById('ratingFilterBar');
+  const summaryEl = document.getElementById('ratingSummaryBar');
+  const listEl = document.getElementById('ratingList');
+
+  // If track has subjects and user has not submitted grades yet -> show locked gate
+  if (subjects.length > 0 && !unlocked) {
+    if (heroEl) heroEl.hidden = true;
+    if (bonusBtn) bonusBtn.hidden = true;
+    if (filterBar) filterBar.hidden = true;
+    if (summaryEl) summaryEl.hidden = true;
+    if (listEl) {
+      listEl.classList.remove('rating-reveal-in');
+      listEl.innerHTML = renderRatingLockedGate();
+    }
+    return;
+  }
+
+  if (heroEl) heroEl.hidden = false;
+  if (bonusBtn) bonusBtn.hidden = subjects.length === 0;
+  if (filterBar) filterBar.hidden = subjects.length === 0;
 
   // Update filter buttons
   const completeBtn = document.getElementById('btnRatingFilterComplete');
@@ -379,7 +458,6 @@ function renderRatingView() {
   });
 
   // Update "Без додаткових балів" toggle
-  const bonusBtn = document.getElementById('btnRatingNoBonus');
   if (bonusBtn) {
     bonusBtn.classList.toggle('active', ratingWithoutBonus);
     bonusBtn.setAttribute('aria-pressed', String(ratingWithoutBonus));
@@ -397,7 +475,6 @@ function renderRatingView() {
   renderRatingHero(trackCfg, subjects, rankedData);
 
   // Summary bar
-  const summaryEl = document.getElementById('ratingSummaryBar');
   if (summaryEl) {
     if (subjects.length === 0) {
       summaryEl.hidden = true;
@@ -411,8 +488,14 @@ function renderRatingView() {
     }
   }
 
-  const listEl = document.getElementById('ratingList');
   if (!listEl) return;
+
+  if (ratingJustUnlocked) {
+    listEl.classList.remove('rating-reveal-in');
+    void listEl.offsetWidth;
+    listEl.classList.add('rating-reveal-in');
+    ratingJustUnlocked = false;
+  }
 
   if (subjects.length === 0) {
     listEl.innerHTML = emptyState('trophy', `Предмети для ${trackCfg.label} ще не додано`, '');
@@ -872,6 +955,8 @@ async function handleRatingSubmit(event) {
     btn.innerHTML = '<span class="spinner"></span><span>Зберігаємо…</span>';
   }
 
+  const wasLocked = !isRatingUnlocked(track);
+
   try {
     await getFreshAccessToken();
     const { data, error } = await supabaseClient.rpc('upsert_my_rating', {
@@ -885,15 +970,20 @@ async function handleRatingSubmit(event) {
     if (error) throw error;
 
     ratingCurrentTrack = track;
+    if (wasLocked) ratingJustUnlocked = true;
     closeRatingModal();
     await loadRatingData(true);
+
+    if (wasLocked && isRatingUnlocked(track) && typeof spawnConfettiBurst === 'function') {
+      spawnConfettiBurst(42);
+    }
     toast(`Збережено! Ваш бал: ${formatScore2(data && data.total_score)}`, 'success');
   } catch (err) {
     console.error('Failed to save rating:', err);
     toast(err.message || 'Не вдалося зберегти оцінки', 'error');
     if (btn) {
       btn.disabled = false;
-      btn.textContent = 'Зберегти в рейтинг';
+      btn.textContent = 'Зберегти';
     }
   }
 }
@@ -908,6 +998,8 @@ async function handleDeleteMyRating() {
     if (error) throw error;
 
     myRatingEntry = null;
+    ratingUnlockedByTrack = {};
+    ratingLeaderboardByTrack = {};
     closeRatingModal();
     await loadRatingData(true);
     toast('Ваш запис видалено з рейтингу');
