@@ -15,7 +15,7 @@ function writeStored(key, value) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
-const VALID_VIEWS = ['today', 'week', 'calendar', 'visits', 'starosta'];
+const VALID_VIEWS = ['today', 'week', 'calendar', 'rating', 'visits', 'starosta'];
 
 const URL_PARAMS = (() => {
   try { return new URLSearchParams(window.location.search); }
@@ -77,3 +77,13 @@ let scheduleChangeMeta = null; // { changedAt: string, summaryByGroup: Record<st
 
 let particles = [];
 let confettiLoopRunning = false;
+
+// Рейтинг на стипендію (НТУ «ДП»)
+let ratingTracksMap = {};
+let ratingSubjectsByTrack = {};
+let ratingLeaderboardByTrack = {};
+let myRatingEntry = null;
+let ratingLoaded = false;
+let ratingCurrentTrack = (currentGroup === 'AR-26sk-1') ? 'sk' : 'full';
+let ratingFilterMode = 'all';     // 'all' | 'budget' | 'complete'
+let ratingWithoutBonus = false;   // перемикач "Без додаткових балів"

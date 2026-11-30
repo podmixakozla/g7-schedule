@@ -31,17 +31,18 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/base.css?v=20261022-03">
-  <link rel="stylesheet" href="css/app-container.css?v=20261022-03">
-  <link rel="stylesheet" href="css/header.css?v=20261107-02">
-  <link rel="stylesheet" href="css/controls.css?v=20261107-03">
-  <link rel="stylesheet" href="css/schedule.css?v=20261107-06">
-  <link rel="stylesheet" href="css/calendar.css?v=20261107-05">
-  <link rel="stylesheet" href="css/visits.css?v=20261022-03">
-  <link rel="stylesheet" href="css/modal.css?v=20261107-03">
-  <link rel="stylesheet" href="css/confetti.css?v=20261022-03">
-  <link rel="stylesheet" href="css/footer.css?v=20261022-03">
-  <link rel="stylesheet" href="css/auth.css?v=20261022-03">
+  <link rel="stylesheet" href="css/base.css?v=20261130-01">
+  <link rel="stylesheet" href="css/app-container.css?v=20261130-01">
+  <link rel="stylesheet" href="css/header.css?v=20261130-01">
+  <link rel="stylesheet" href="css/controls.css?v=20261130-01">
+  <link rel="stylesheet" href="css/schedule.css?v=20261130-01">
+  <link rel="stylesheet" href="css/calendar.css?v=20261130-01">
+  <link rel="stylesheet" href="css/rating.css?v=20261130-01">
+  <link rel="stylesheet" href="css/visits.css?v=20261130-01">
+  <link rel="stylesheet" href="css/modal.css?v=20261130-01">
+  <link rel="stylesheet" href="css/confetti.css?v=20261130-01">
+  <link rel="stylesheet" href="css/footer.css?v=20261130-01">
+  <link rel="stylesheet" href="css/auth.css?v=20261130-01">
 </head>
 <body>
 
@@ -73,6 +74,10 @@
             <button class="tab" id="btnCalendar" data-view="calendar" onclick="setViewMode('calendar')" aria-label="Календар" title="Календар">
               <span class="tab-icon" data-icon="calendar"></span>
               <span class="tab-label">Календар</span>
+            </button>
+            <button class="tab" id="btnRating" data-view="rating" onclick="setViewMode('rating')" aria-label="Рейтинг" title="Рейтинг на стипендію">
+              <span class="tab-icon" data-icon="trophy"></span>
+              <span class="tab-label">Рейтинг</span>
             </button>
             <button class="tab" id="btnVisits" data-view="visits" onclick="setViewMode('visits')" aria-label="Адмін" title="Візити та старости (Адмін)" hidden>
               <span class="tab-icon" data-icon="users"></span>
@@ -122,6 +127,46 @@
         </div>
 
         <div class="months" id="monthsGrid"></div>
+      </section>
+
+      <!-- Рейтинг на стипендію (НТУ «ДП») -->
+      <section class="view" id="ratingContainer" hidden>
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Рейтинг на стипендію</h1>
+            <p class="section-sub">Формула НТУ «ДП»: 0.94 × середньозважений бал + дод. бал</p>
+          </div>
+          <div class="section-actions">
+            <button class="btn btn-secondary btn-sm" onclick="loadRatingData(true)" title="Оновити рейтинг">
+              <span data-icon="refresh"></span><span>Оновити</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rating-hero" id="ratingHeroCard"></div>
+
+        <div class="rating-controls">
+          <div class="rating-controls-row">
+            <div class="rating-track-switch" role="tablist" aria-label="Гілка рейтингу">
+              <button type="button" class="rating-track-btn active" data-rating-track="full" onclick="setRatingTrack('full')">АР-26-1 / АР-26-2</button>
+              <button type="button" class="rating-track-btn" data-rating-track="sk" onclick="setRatingTrack('sk')">АР-26ск-1</button>
+            </div>
+
+            <button type="button" class="rating-bonus-toggle" id="btnRatingNoBonus" onclick="toggleRatingWithoutBonus()" aria-pressed="false">
+              <span class="rating-bonus-check"></span>
+              <span>Без додаткових балів</span>
+            </button>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Фільтр рейтингу">
+            <button type="button" class="segmented-item active" data-rating-filter="all" onclick="setRatingFilterMode('all')">Усі</button>
+            <button type="button" class="segmented-item" data-rating-filter="budget" onclick="setRatingFilterMode('budget')">Бюджет</button>
+            <button type="button" class="segmented-item" id="btnRatingFilterComplete" data-rating-filter="complete" onclick="setRatingFilterMode('complete')">8 з 8</button>
+          </div>
+        </div>
+
+        <div class="rating-summary-bar" id="ratingSummaryBar" hidden></div>
+        <div class="rating-list" id="ratingList"></div>
       </section>
 
       <!-- Відвідування та керування старостами (для адміністратора) -->
@@ -246,21 +291,28 @@
   <!-- Модальне вікно: вибір групи для гостя -->
   <div class="sheet-backdrop" id="guestGroupModal"></div>
 
+  <!-- Модальне вікно: мої оцінки / калькулятор рейтингу -->
+  <div class="sheet-backdrop" id="ratingModal"></div>
+
+  <!-- Модальне вікно: інспекція оцінок (адмін / староста) -->
+  <div class="sheet-backdrop" id="ratingInspectModal"></div>
+
   <!-- Сповіщення -->
   <div class="toast-root" id="toastRoot" aria-live="assertive"></div>
 
-  <script src="js/config.js?v=20261022-03"></script>
-  <script src="js/data.js?v=20261022-03"></script>
-  <script src="js/state.js?v=20261107-03"></script>
-  <script src="js/utils.js?v=20261107-03"></script>
-  <script src="js/academic.js?v=20261022-03"></script>
-  <script src="js/confetti.js?v=20261022-03"></script>
-  <script src="js/schedule.js?v=20261107-06"></script>
-  <script src="js/schedule-admin.js?v=20261107-02"></script>
-  <script src="js/calendar.js?v=20261107-05"></script>
-  <script src="js/clock.js?v=20261107-06"></script>
-  <script src="js/auth.js?v=20261107-07"></script>
-  <script src="js/visits.js?v=20261022-03"></script>
-  <script src="js/app.js?v=20261107-06"></script>
+  <script src="js/config.js?v=20261130-01"></script>
+  <script src="js/data.js?v=20261130-01"></script>
+  <script src="js/state.js?v=20261130-01"></script>
+  <script src="js/utils.js?v=20261130-01"></script>
+  <script src="js/academic.js?v=20261130-01"></script>
+  <script src="js/confetti.js?v=20261130-01"></script>
+  <script src="js/schedule.js?v=20261130-01"></script>
+  <script src="js/schedule-admin.js?v=20261130-01"></script>
+  <script src="js/calendar.js?v=20261130-01"></script>
+  <script src="js/clock.js?v=20261130-01"></script>
+  <script src="js/auth.js?v=20261130-01"></script>
+  <script src="js/rating.js?v=20261130-01"></script>
+  <script src="js/visits.js?v=20261130-01"></script>
+  <script src="js/app.js?v=20261130-01"></script>
 </body>
 </html>

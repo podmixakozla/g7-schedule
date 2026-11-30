@@ -1,0 +1,655 @@
+/* ------------------------------------------------------------------
+   Scholarship Rating View (NTU "Dnipro Polytechnic")
+   Electric Blue Hero Card + Filter Bar + Leaderboard + Live Editor
+------------------------------------------------------------------ */
+
+.rating-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  padding: 1.2rem 1.25rem;
+  background: linear-gradient(145deg, #4B5FEF 0%, var(--blue) 58%, #3444C4 100%);
+  color: #FFFFFF;
+  box-shadow: 0 18px 36px -14px rgba(69, 88, 230, 0.55);
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.rating-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rating-hero-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 0.25rem;
+}
+
+.rating-hero-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #FFFFFF;
+}
+
+.rating-hero-sub {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 0.2rem;
+  line-height: 1.4;
+}
+
+.rating-hero-score-wrap {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.rating-hero-score {
+  font-size: 2.15rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+
+.rating-hero-score-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 0.22rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-hero-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.rating-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-hero-pill.is-lime {
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 700;
+}
+
+.rating-hero-pill.is-danger {
+  background: rgba(255, 82, 82, 0.28);
+  border: 1px solid rgba(255, 130, 130, 0.55);
+  color: #FFFFFF;
+}
+
+.rating-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-top: 0.2rem;
+}
+
+.rating-hero-btn {
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 700;
+  padding: 0.62rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.rating-hero-btn:hover {
+  background: var(--lime-hover);
+}
+
+.rating-hero-btn:active {
+  transform: scale(0.97);
+}
+
+.rating-hero-quota {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Перемикач гілок та фільтрів ── */
+.rating-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.rating-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.rating-track-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+
+.rating-track-btn {
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: transparent;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  white-space: nowrap;
+}
+
+.rating-track-btn:hover {
+  color: var(--text);
+}
+
+.rating-track-btn.active {
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 700;
+}
+
+.rating-bonus-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+  white-space: nowrap;
+}
+
+.rating-bonus-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.rating-bonus-toggle.active {
+  background: var(--lime);
+  color: var(--lime-ink);
+  border-color: var(--lime);
+  font-weight: 700;
+}
+
+.rating-bonus-check {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.rating-bonus-toggle.active .rating-bonus-check {
+  background: var(--lime-ink);
+  color: var(--lime);
+  border-color: var(--lime-ink);
+}
+
+/* ── Статистична стрічка ── */
+.rating-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.95rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+
+.rating-summary-bar strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Таблиця / список рейтингу ── */
+.rating-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.rating-row.is-me {
+  border-color: rgba(212, 245, 74, 0.55);
+  background: rgba(212, 245, 74, 0.06);
+}
+
+html[data-theme="light"] .rating-row.is-me {
+  background: rgba(163, 200, 12, 0.11);
+  border-color: rgba(130, 165, 0, 0.5);
+}
+
+.rating-row.is-debt {
+  opacity: 0.78;
+}
+
+.rating-rank {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.rating-rank.is-stipend {
+  background: var(--lime-soft);
+  color: var(--lime);
+  border: 1px solid rgba(212, 245, 74, 0.3);
+}
+
+html[data-theme="light"] .rating-rank.is-stipend {
+  background: var(--lime);
+  color: var(--lime-ink);
+  border-color: transparent;
+}
+
+.rating-rank.is-top {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.rating-rank.is-debt {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.rating-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.rating-row-name-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.rating-row-name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.rating-row-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.rating-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.rating-tag.is-stipend {
+  background: var(--lime-soft);
+  color: var(--lime);
+  font-weight: 700;
+}
+
+html[data-theme="light"] .rating-tag.is-stipend {
+  background: rgba(163, 200, 12, 0.2);
+  color: #3f5200;
+}
+
+.rating-tag.is-contract {
+  background: rgba(69, 88, 230, 0.16);
+  color: #8898ff;
+}
+
+html[data-theme="light"] .rating-tag.is-contract {
+  background: rgba(69, 88, 230, 0.12);
+  color: var(--blue);
+}
+
+.rating-tag.is-debt {
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.rating-tag.is-final {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+html[data-theme="light"] .rating-tag.is-final {
+  background: rgba(18, 18, 18, 0.08);
+  color: var(--text);
+}
+
+.rating-row-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.rating-score-col {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.rating-score-val {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.rating-score-meta {
+  font-size: 0.7rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rating-mod-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rating-mod-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.rating-mod-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.rating-mod-btn.is-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ── Лінія відсічки стипендії (після 15-го бюджетника) ── */
+.rating-cutoff-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.25rem;
+  margin: 0.15rem 0;
+  color: var(--lime);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+html[data-theme="light"] .rating-cutoff-divider {
+  color: #4f6600;
+}
+
+.rating-cutoff-divider::before,
+.rating-cutoff-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0,
+    currentColor 6px,
+    transparent 6px,
+    transparent 11px
+  );
+  opacity: 0.55;
+}
+
+/* ── Модальне вікно редагування оцінок (калькулятор на льоту) ── */
+.rating-live-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #4B5FEF 0%, var(--blue) 100%);
+  color: #FFFFFF;
+  margin-bottom: 0.9rem;
+}
+
+.rating-live-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.rating-live-breakdown {
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-live-debt {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(255, 82, 82, 0.35);
+  border: 1px solid rgba(255, 160, 160, 0.6);
+  color: #FFFFFF;
+}
+
+.rating-live-score {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.rating-subjects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rating-subject-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.rating-subject-row.is-debt-row {
+  border-color: rgba(255, 107, 107, 0.55);
+  background: rgba(255, 107, 107, 0.07);
+}
+
+.rating-subject-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rating-subject-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.28;
+}
+
+.rating-subject-credits {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  margin-top: 0.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-grade-input {
+  width: 76px;
+  flex-shrink: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.5rem 0.45rem;
+}
+
+.rating-modal-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.rating-modal-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+/* ── Інспекція оцінок (для адміна та старости) ── */
+.rating-inspect-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+
+.rating-inspect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.rating-inspect-grade {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.rating-inspect-grade.is-debt {
+  color: var(--danger);
+}
+
+.rating-inspect-meta {
+  font-size: 0.8rem;
+  color: var(--text-2);
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 520px) {
+  .rating-hero {
+    padding: 1.05rem 1.05rem;
+  }
+
+  .rating-hero-score {
+    font-size: 1.85rem;
+  }
+
+  .rating-row {
+    padding: 0.75rem 0.82rem;
+    gap: 0.65rem;
+  }
+
+  .rating-modal-row2 {
+    grid-template-columns: 1fr;
+  }
+}

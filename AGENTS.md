@@ -16,7 +16,7 @@ No `npm install`, no build commands.
 
 ### Useful URL parameters (for testing & deep-linking)
 
-- `?view=today|week|calendar|shame` — open a specific view
+- `?view=today|week|calendar|shame|rating` — open a specific view
 - `?group=AR-26-1|AR-26-2|AR-26sk-1` — override/select subgroup (testing only; normally chosen in user profile / guest pill)
 - `?theme=dark|light` — force color scheme
 - `?now=2026-10-21T10:00` — simulate a specific date/time for live pair & calendar testing
@@ -65,7 +65,8 @@ Each CSS file maps to a UI section. Load order in `index.html`:
 | `schedule.css` | `#nowCard` (`#4558E6` hero + `.now-wave`), `.day-strip`, `.day-card`, "Daily Activities" `.pair` timeline |
 | `calendar.css` | `.legend`, `.months` grid, `#4558E6` current month card, circular `.cal-cell` dates, `#D4F54A` today |
 | `shame.css` | `.shame-grid`, `.shame-card`, champion highlight, `.lightbox-overlay` |
-| `visits.css` | Admin-only 5th tab: `.visits-stats`, `.visits-card`, `.visit-row` |
+| `rating.css` | Scholarship rating tab: `.rating-hero`, `.rating-row`, `.rating-cutoff-divider`, `.rating-live-preview` |
+| `visits.css` | Admin-only visits tab: `.visits-stats`, `.visits-card`, `.visit-row` |
 | `reactions.css` | `.reactions-bar`, `.reaction-pill`, portal `.reaction-picker` |
 | `comments.css` | `.comment-preview`, expandable `.comments-section`, `.comment-item`, `.comment-form` |
 | `modal.css` | `.sheet-backdrop`, `.sheet` bottom-sheet/modal, `.form`, `.input`, `.file-drop`, `.spinner` |
@@ -94,6 +95,7 @@ All scripts use global scope (no ES modules). Load order matters.
 | `comments.js` | Comment load/render/submit, admin delete | `state.js`, `config.js`, `utils.js`, `auth.js` |
 | `shame-board.js` | Shame board core, `clearBoard`, admin delete post, photo lightbox | `state.js`, `config.js`, `reactions.js`, `utils.js`, `confetti.js`, `auth.js` |
 | `shame-form.js` | Modal, file validation & preview, `handleShameSubmit` | `config.js`, `state.js`, `shame-board.js`, `confetti.js`, `utils.js`, `auth.js` |
+| `rating.js` | Scholarship rating (`0.94 * Rусп + b`), live calculator modal, cutoff line & moderation | `config.js`, `data.js`, `state.js`, `utils.js`, `auth.js` |
 | `visits.js` | Visit logging (`logCurrentVisit`) & admin-only 7-day visits viewer (`loadAdminVisits`) | `config.js`, `state.js`, `utils.js`, `auth.js` |
 | `app.js` | Theme sync, `setViewMode`, `DOMContentLoaded` bootstrap | all above |
 
@@ -141,11 +143,11 @@ Changing this order will break the app.
 - **Credentials**: hardcoded in `js/config.js` (anon key)
 - **Edge Functions**: deployed via `supabase functions deploy`
 - **Edge Function secrets**: `TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_ID`, `SUPABASE_SERVICE_ROLE_KEY`
-- **Tables**: `schedule_lessons`, `board_entries`, `comments`, `reactions`, `telegram_users` (with `user_group`), `announcements` (with `target_groups`)
+- **Tables**: `schedule_lessons`, `board_entries`, `comments`, `reactions`, `telegram_users` (with `user_group`), `announcements` (with `target_groups`), `rating_tracks`, `rating_subjects`, `rating_entries`
 - **Storage**: `board-photos` bucket
-- **RPC**: `upsert_reaction` (add/toggle/remove reaction), `set_my_group` (set/clear student group)
+- **RPC**: `upsert_reaction` (add/toggle/remove reaction), `set_my_group` (set/clear student group), `get_rating_leaderboard`, `upsert_my_rating`, `delete_my_rating`
 - **Views**: `reaction_counts` (aggregate emojis per entry)
-- **Migrations**: `supabase/migrations/001_telegram_auth.sql` .. `013_user_groups_and_news_audience.sql`
+- **Migrations**: `supabase/migrations/001_telegram_auth.sql` .. `014_scholarship_rating.sql`
 
 ## Deploy & cache busting
 

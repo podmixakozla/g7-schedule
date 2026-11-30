@@ -85,12 +85,14 @@ function setViewMode(mode, { silent = false } = {}) {
 
   const schedEl = document.getElementById('scheduleContainer');
   const calEl = document.getElementById('calendarContainer');
+  const ratingEl = document.getElementById('ratingContainer');
   const visitsEl = document.getElementById('visitsContainer');
   const starostaEl = document.getElementById('starostaContainer');
 
   schedEl.hidden = !(mode === 'week' || mode === 'today');
   schedEl.dataset.view = mode;
   calEl.hidden = mode !== 'calendar';
+  if (ratingEl) ratingEl.hidden = mode !== 'rating';
   if (visitsEl) visitsEl.hidden = mode !== 'visits';
   if (starostaEl) starostaEl.hidden = mode !== 'starosta';
 
@@ -98,6 +100,8 @@ function setViewMode(mode, { silent = false } = {}) {
     renderSchedule();
   } else if (mode === 'calendar') {
     renderCalendar();
+  } else if (mode === 'rating') {
+    if (typeof loadRatingData === 'function') loadRatingData();
   } else if (mode === 'visits') {
     loadAdminVisits();
   } else if (mode === 'starosta') {

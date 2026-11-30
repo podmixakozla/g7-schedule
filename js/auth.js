@@ -462,6 +462,10 @@ function updateAuthUI() {
 
   if (currentView === 'week' || currentView === 'today') {
     renderSchedule();
+  } else if (currentView === 'rating' && typeof loadRatingData === 'function') {
+    loadRatingData(false);
+  } else if (ratingLoaded && typeof loadRatingData === 'function') {
+    loadRatingData(false);
   }
 }
 

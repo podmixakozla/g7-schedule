@@ -235,6 +235,7 @@ html[data-theme="light"] .segmented-item {
 
 @media (max-width: 859px) {
   .tabbar-dock {
+    max-width: 400px;
     gap: 0.15rem;
     padding-inline: 0.35rem;
   }
