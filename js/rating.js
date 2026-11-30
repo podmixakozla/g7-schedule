@@ -346,9 +346,7 @@ function renderRatingHero(trackCfg, subjects, rankedData) {
     : 'Прикинути свій бал';
 
   const subtitle = hasSubjects
-    ? (currentUser
-      ? 'Внесіть відомі оцінки по предметах — бал R рахується автоматично. Оцінки по окремих предметах бачите тільки ви.'
-      : 'Переглядайте рейтинг або порахуйте свій бал за формулою НТУ «ДП». Для публікації потрібен вхід через Telegram.')
+    ? ''
     : 'Предмети та кредити для цієї гілки ще не додано.';
 
   heroEl.innerHTML = `
@@ -356,7 +354,7 @@ function renderRatingHero(trackCfg, subjects, rankedData) {
       <div>
         <div class="rating-hero-kicker">${escapeHtml(trackCfg.label)} · ${escapeHtml(trackCfg.semester_label)}</div>
         <div class="rating-hero-title">Попередній рейтинг на стипендію</div>
-        <div class="rating-hero-sub">${escapeHtml(subtitle)}</div>
+        ${subtitle ? `<div class="rating-hero-sub">${escapeHtml(subtitle)}</div>` : ''}
       </div>
     </div>
     <div class="rating-hero-actions">
