@@ -605,6 +605,11 @@ function renderRatingView() {
 // ------------------------------------------------------------------
 
 function openRatingModal() {
+  if (!currentUser) {
+    showAuthOverlay();
+    return;
+  }
+
   const overlay = document.getElementById('ratingModal');
   if (!overlay) return;
 
