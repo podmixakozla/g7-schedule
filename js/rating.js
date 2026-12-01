@@ -40,7 +40,18 @@ const FALLBACK_RATING_SUBJECTS = {
 
 let ratingModalDraft = null;
 let ratingUnlockedByTrack = {};
+let ratingOpenByTrack = {};
+let ratingSourceMode = 'bot'; // 'bot' | 'open'
+let expandedOpenRowId = null;
 let ratingJustUnlocked = false;
+
+const OPEN_SUBJECT_LABELS = [
+  { key: 'physics', label: 'Фізика' },
+  { key: 'intro',   label: 'ВФ' },
+  { key: 'prog',    label: 'Прогр.' },
+  { key: 'math',    label: 'Вишмат' },
+  { key: 'history', label: 'ЦПУС' }
+];
 
 function isRatingUnlocked(track = ratingCurrentTrack) {
   return Boolean(ratingUnlockedByTrack[track]);
@@ -235,9 +246,13 @@ async function loadRatingData(force = false) {
       ratingLeaderboardByTrack[ratingCurrentTrack] = Array.isArray(stateRes.data.entries)
         ? stateRes.data.entries
         : [];
+      ratingOpenByTrack[ratingCurrentTrack] = Array.isArray(stateRes.data.open_entries)
+        ? stateRes.data.open_entries
+        : [];
     } else {
       ratingUnlockedByTrack[ratingCurrentTrack] = false;
       ratingLeaderboardByTrack[ratingCurrentTrack] = [];
+      ratingOpenByTrack[ratingCurrentTrack] = [];
     }
 
     // Load current user's own entry (including private per-subject grades)
@@ -254,6 +269,7 @@ async function loadRatingData(force = false) {
       myRatingEntry = null;
       ratingUnlockedByTrack[ratingCurrentTrack] = false;
       ratingLeaderboardByTrack[ratingCurrentTrack] = [];
+      ratingOpenByTrack[ratingCurrentTrack] = [];
     }
 
     ratingLoaded = true;
@@ -278,6 +294,21 @@ function setRatingTrack(track) {
 function setRatingFilterMode(mode) {
   if (!['all', 'budget', 'complete'].includes(mode)) return;
   ratingFilterMode = mode;
+  haptic('light');
+  renderRatingView();
+}
+
+function setRatingSourceMode(mode) {
+  if (mode !== 'bot' && mode !== 'open') return;
+  if (ratingSourceMode === mode) return;
+  ratingSourceMode = mode;
+  expandedOpenRowId = null;
+  haptic('light');
+  renderRatingView();
+}
+
+function toggleOpenRatingRow(rowId) {
+  expandedOpenRowId = expandedOpenRowId === rowId ? null : rowId;
   haptic('light');
   renderRatingView();
 }
@@ -415,9 +446,11 @@ function renderRatingLockedGate() {
 function renderRatingView() {
   const trackCfg = getRatingTrackConfig(ratingCurrentTrack);
   const subjects = getRatingSubjectsForTrack(ratingCurrentTrack);
-  const rawEntries = ratingLeaderboardByTrack[ratingCurrentTrack] || [];
+  const rawBotEntries = ratingLeaderboardByTrack[ratingCurrentTrack] || [];
+  const rawOpenEntries = ratingOpenByTrack[ratingCurrentTrack] || [];
   const quota = Number(trackCfg.stipend_quota) || 15;
   const unlocked = isRatingUnlocked(ratingCurrentTrack);
+  const isOpenMode = ratingSourceMode === 'open';
 
   // Update track buttons
   document.querySelectorAll('[data-rating-track]').forEach(btn => {
@@ -425,6 +458,7 @@ function renderRatingView() {
   });
 
   const heroEl = document.getElementById('ratingHeroCard');
+  const sourceBar = document.getElementById('ratingSourceBar');
   const bonusBtn = document.getElementById('btnRatingNoBonus');
   const filterBar = document.getElementById('ratingFilterBar');
   const summaryEl = document.getElementById('ratingSummaryBar');
@@ -433,6 +467,7 @@ function renderRatingView() {
   // If track has subjects and user has not submitted grades yet -> show locked gate
   if (subjects.length > 0 && !unlocked) {
     if (heroEl) heroEl.hidden = true;
+    if (sourceBar) sourceBar.hidden = true;
     if (bonusBtn) bonusBtn.hidden = true;
     if (filterBar) filterBar.hidden = true;
     if (summaryEl) summaryEl.hidden = true;
@@ -444,13 +479,18 @@ function renderRatingView() {
   }
 
   if (heroEl) heroEl.hidden = false;
-  if (bonusBtn) bonusBtn.hidden = subjects.length === 0;
+  if (sourceBar) sourceBar.hidden = subjects.length === 0;
+  if (bonusBtn) bonusBtn.hidden = subjects.length === 0 || isOpenMode;
   if (filterBar) filterBar.hidden = subjects.length === 0;
+
+  document.querySelectorAll('[data-rating-source]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ratingSource === ratingSourceMode);
+  });
 
   // Update filter buttons
   const completeBtn = document.getElementById('btnRatingFilterComplete');
   if (completeBtn) {
-    const subjCount = subjects.length || 8;
+    const subjCount = isOpenMode ? 5 : (subjects.length || 8);
     completeBtn.textContent = `${subjCount} з ${subjCount}`;
   }
   document.querySelectorAll('[data-rating-filter]').forEach(btn => {
@@ -465,14 +505,23 @@ function renderRatingView() {
     if (checkEl) checkEl.innerHTML = ratingWithoutBonus ? icon('check', 11) : '';
   }
 
-  const rankedData = buildRankedRatingList(rawEntries, {
+  // Always compute bot hero card from bot entries
+  const botRanked = buildRankedRatingList(rawBotEntries, {
     withoutBonus: ratingWithoutBonus,
     filterMode: ratingFilterMode,
     quota,
     totalSubjects: subjects.length || 8
   });
+  renderRatingHero(trackCfg, subjects, botRanked);
 
-  renderRatingHero(trackCfg, subjects, rankedData);
+  const rankedData = isOpenMode
+    ? buildRankedRatingList(rawOpenEntries, {
+      withoutBonus: true,
+      filterMode: ratingFilterMode,
+      quota,
+      totalSubjects: 5
+    })
+    : botRanked;
 
   // Summary bar
   if (summaryEl) {
@@ -481,10 +530,9 @@ function renderRatingView() {
     } else {
       summaryEl.hidden = false;
       const filledSlots = Math.min(quota, rankedData.eligibleBudgetCount);
-      summaryEl.innerHTML = `
-        <span>У рейтингу: <strong>${rankedData.totalCount}</strong></span>
-        <span>Стипендія: <strong>${filledSlots} / ${quota}</strong></span>
-      `;
+      summaryEl.innerHTML = isOpenMode
+        ? `<span>У таблиці: <strong>${rankedData.totalCount}</strong> · без дод. балів</span><span>Стипендія: <strong>${filledSlots} / ${quota}</strong></span>`
+        : `<span>У рейтингу: <strong>${rankedData.totalCount}</strong></span><span>Стипендія: <strong>${filledSlots} / ${quota}</strong></span>`;
     }
   }
 
@@ -504,13 +552,16 @@ function renderRatingView() {
 
   if (rankedData.visible.length === 0) {
     const emptyTitle = rankedData.totalCount === 0
-      ? 'Рейтинг поки порожній'
+      ? (isOpenMode ? 'Відкритих оцінок для цієї гілки немає' : 'Рейтинг поки порожній')
       : 'За цим фільтром записів немає';
     listEl.innerHTML = emptyState('trophy', emptyTitle, '');
     return;
   }
 
-  const canMod = isRatingModerator();
+  const canMod = !isOpenMode && isRatingModerator();
+  const mySurname = myRatingEntry && myRatingEntry.display_name
+    ? myRatingEntry.display_name.trim().split(/\s+/)[0].toLowerCase()
+    : '';
   const rowsHtml = [];
   let cutoffRendered = false;
 
@@ -521,7 +572,9 @@ function renderRatingView() {
 
   for (let i = 0; i < rankedData.visible.length; i++) {
     const item = rankedData.visible[i];
-    const isMe = Boolean(currentUser && currentUser.id === item.user_id);
+    const isMe = isOpenMode
+      ? Boolean(mySurname && item.display_name.toLowerCase().startsWith(mySurname))
+      : Boolean(currentUser && currentUser.id === item.user_id);
 
     // Draw cutoff line right before the first student who falls below the scholarship quota
     if (!cutoffRendered && hasRowsAfterQuota && ((item.budgetRank !== null && item.budgetRank > quota) || item.status === 'debt')) {
@@ -550,13 +603,13 @@ function renderRatingView() {
     }
 
     const progressTag = item.isComplete
-      ? `<span class="rating-tag is-final">Фінальний · ${item.filled_count}/${item.total_subjects}</span>`
+      ? `<span class="rating-tag is-final">${isOpenMode ? '5/5' : `Фінальний · ${item.filled_count}/${item.total_subjects}`}</span>`
       : `<span class="rating-tag">${item.filled_count}/${item.total_subjects}</span>`;
 
     const groupLabel = GROUP_LABELS[item.group_code] || item.group_code;
     const bonusNum = Number(item.bonus_points) || 0;
     const scoreMetaParts = [`сер. ${formatScore2(item.weighted_avg)}`];
-    if (!ratingWithoutBonus && bonusNum > 0) {
+    if (!isOpenMode && !ratingWithoutBonus && bonusNum > 0) {
       scoreMetaParts.push(`+${formatScore2(bonusNum)} дод.`);
     }
 
@@ -573,28 +626,70 @@ function renderRatingView() {
       `
       : '';
 
-    rowsHtml.push(`
-      <article class="rating-row ${isMe ? 'is-me' : ''} ${item.status === 'debt' ? 'is-debt' : ''}">
-        <div class="rating-rank ${rankClass}">${displayPos}</div>
-        <div class="rating-row-main">
-          <div class="rating-row-name-line">
-            <span class="rating-row-name">${escapeHtml(item.display_name)}${isMe ? ' (ви)' : ''}</span>
+    if (isOpenMode) {
+      const isExpanded = expandedOpenRowId === item.id;
+      const gMap = item.grades || {};
+      const breakdownHtml = isExpanded
+        ? `
+          <div class="rating-open-breakdown">
+            ${OPEN_SUBJECT_LABELS.map(s => {
+              const val = gMap[s.key];
+              const hasVal = val !== undefined && val !== null;
+              const isDebtGrade = hasVal && Number(val) < 60;
+              return `<span class="rating-open-chip ${isDebtGrade ? 'is-debt' : ''}">${escapeHtml(s.label)}: <strong>${hasVal ? escapeHtml(String(val)) : '—'}</strong></span>`;
+            }).join('')}
           </div>
-          <div class="rating-row-tags">
-            <span class="rating-tag">${escapeHtml(groupLabel)}</span>
-            ${statusTag}
-            ${progressTag}
+        `
+        : '';
+
+      rowsHtml.push(`
+        <article class="rating-row is-expandable ${isMe ? 'is-me' : ''} ${item.status === 'debt' ? 'is-debt' : ''}" onclick="toggleOpenRatingRow('${escapeHtml(item.id)}')">
+          <div class="rating-row-top">
+            <div class="rating-rank ${rankClass}">${displayPos}</div>
+            <div class="rating-row-main">
+              <div class="rating-row-name-line">
+                <span class="rating-row-name">${escapeHtml(item.display_name)}${isMe ? ' (ви)' : ''}</span>
+              </div>
+              <div class="rating-row-tags">
+                <span class="rating-tag">${escapeHtml(groupLabel)}</span>
+                ${statusTag}
+                ${progressTag}
+              </div>
+            </div>
+            <div class="rating-row-right">
+              <div class="rating-score-col">
+                <span class="rating-score-val">${formatScore2(item.activeScore)}</span>
+                <span class="rating-score-meta">${escapeHtml(scoreMetaParts.join(' · '))}</span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="rating-row-right">
-          <div class="rating-score-col">
-            <span class="rating-score-val">${formatScore2(item.activeScore)}</span>
-            <span class="rating-score-meta">${escapeHtml(scoreMetaParts.join(' · '))}</span>
+          ${breakdownHtml}
+        </article>
+      `);
+    } else {
+      rowsHtml.push(`
+        <article class="rating-row ${isMe ? 'is-me' : ''} ${item.status === 'debt' ? 'is-debt' : ''}">
+          <div class="rating-rank ${rankClass}">${displayPos}</div>
+          <div class="rating-row-main">
+            <div class="rating-row-name-line">
+              <span class="rating-row-name">${escapeHtml(item.display_name)}${isMe ? ' (ви)' : ''}</span>
+            </div>
+            <div class="rating-row-tags">
+              <span class="rating-tag">${escapeHtml(groupLabel)}</span>
+              ${statusTag}
+              ${progressTag}
+            </div>
           </div>
-          ${modButtonsHtml}
-        </div>
-      </article>
-    `);
+          <div class="rating-row-right">
+            <div class="rating-score-col">
+              <span class="rating-score-val">${formatScore2(item.activeScore)}</span>
+              <span class="rating-score-meta">${escapeHtml(scoreMetaParts.join(' · '))}</span>
+            </div>
+            ${modButtonsHtml}
+          </div>
+        </article>
+      `);
+    }
   }
 
   listEl.innerHTML = rowsHtml.join('');
@@ -1005,6 +1100,7 @@ async function handleDeleteMyRating() {
     myRatingEntry = null;
     ratingUnlockedByTrack = {};
     ratingLeaderboardByTrack = {};
+    ratingOpenByTrack = {};
     closeRatingModal();
     await loadRatingData(true);
     toast('Ваш запис видалено з рейтингу');

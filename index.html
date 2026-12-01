@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="css/controls.css?v=20261130-01">
   <link rel="stylesheet" href="css/schedule.css?v=20261130-01">
   <link rel="stylesheet" href="css/calendar.css?v=20261130-01">
-  <link rel="stylesheet" href="css/rating.css?v=20261130-06">
+  <link rel="stylesheet" href="css/rating.css?v=20261201-01">
   <link rel="stylesheet" href="css/visits.css?v=20261130-01">
   <link rel="stylesheet" href="css/modal.css?v=20261130-01">
   <link rel="stylesheet" href="css/confetti.css?v=20261130-01">
@@ -155,6 +155,11 @@
               <span class="rating-bonus-check"></span>
               <span>Без додаткових балів</span>
             </button>
+          </div>
+
+          <div class="segmented" id="ratingSourceBar" role="tablist" aria-label="Джерело рейтингу" hidden>
+            <button type="button" class="segmented-item active" data-rating-source="bot" onclick="setRatingSourceMode('bot')">Учасники бота</button>
+            <button type="button" class="segmented-item" data-rating-source="open" onclick="setRatingSourceMode('open')">Відкриті оцінки</button>
           </div>
 
           <div class="segmented" id="ratingFilterBar" role="tablist" aria-label="Фільтр рейтингу" hidden>
@@ -306,7 +311,7 @@
   <script src="js/calendar.js?v=20261130-01"></script>
   <script src="js/clock.js?v=20261130-01"></script>
   <script src="js/auth.js?v=20261130-01"></script>
-  <script src="js/rating.js?v=20261130-07"></script>
+  <script src="js/rating.js?v=20261201-01"></script>
   <script src="js/visits.js?v=20261130-01"></script>
   <script src="js/app.js?v=20261130-01"></script>
 </body>

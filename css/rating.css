@@ -1066,6 +1066,54 @@ html[data-theme="light"] .rating-lock-card {
   }
 }
 
+.rating-row.is-expandable {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  cursor: pointer;
+}
+
+.rating-row.is-expandable:hover {
+  background: var(--surface-hover);
+}
+
+.rating-row-top {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.rating-open-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.rating-open-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.2rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-open-chip strong {
+  color: var(--text);
+}
+
+.rating-open-chip.is-debt strong {
+  color: var(--danger);
+}
+
 @media (max-width: 520px) {
   .rating-hero {
     padding: 1.05rem 1.05rem;
